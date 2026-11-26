@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101114">
+<title>PhotoKeychain — Control</title>
+<style>
+:root{color-scheme:dark;--bg:#101114;--panel:#1a1c22;--panel2:#22252d;--line:#30343e;--muted:#9ba1ae;--text:#f5f6fa;--accent:#b9f36b;--danger:#ff7272}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#2a3039 0,transparent 55%),var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{width:min(100%,520px);margin:auto;padding:26px 18px 42px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:24px}.logo{width:44px;height:44px;border-radius:14px;background:var(--accent);color:#14170f;display:grid;place-items:center;font-size:23px;font-weight:800}
+h1{font-size:21px;margin:0;letter-spacing:-.5px}header p{margin:2px 0 0;color:var(--muted);font-size:12px}
+.card{background:linear-gradient(145deg,#1d2027,#17191e);border:1px solid var(--line);border-radius:20px;padding:17px;margin:14px 0;box-shadow:0 12px 35px #0002}
+.statusrow{display:flex;justify-content:space-between;align-items:center;gap:10px}.eyebrow{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:1.2px;font-weight:700}
+.pill{font-size:11px;border-radius:30px;padding:6px 10px;background:#343943;color:#c9ced8}.pill.on{background:#26391b;color:var(--accent)}
+h2{font-size:17px;margin:0 0 12px}.connectcopy{color:var(--muted);font-size:13px;margin:9px 0 14px}
+button,.uploadlabel{border:0;border-radius:13px;padding:13px 15px;font:600 14px system-ui;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.15s}
+button:disabled{opacity:.4;cursor:not-allowed}.primary{background:var(--accent);color:#15190f;width:100%}.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.danger{color:var(--danger);background:#3b2226;border:1px solid #63343a;padding:9px 11px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.slot{min-width:0;background:#13151a;border:1px solid var(--line);border-radius:15px;padding:8px}
+.preview{aspect-ratio:4/5;border-radius:10px;background:linear-gradient(145deg,#292e37,#1c2027);display:grid;place-items:center;overflow:hidden;color:#707887}
+.preview img{width:100%;height:100%;object-fit:cover}.plus{font-size:25px}.slotname{font-size:12px;font-weight:700;margin:8px 2px 2px}.slotstate{font-size:10px;color:var(--muted);margin:0 2px 8px;min-height:14px}.slot button{width:100%;padding:8px 3px;font-size:11px;border-radius:9px;margin-top:5px}
+.slot .delete{background:transparent;border:1px solid #4a3035;color:var(--danger)}
+.storage{height:7px;background:#30343e;border-radius:10px;overflow:hidden;margin:10px 0 6px}.bar{height:100%;width:0;background:var(--accent);transition:width .2s}
+.small{font-size:11px;color:var(--muted)}.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.note{font-size:12px;color:var(--muted);line-height:1.55}.note strong{color:#e7e9ef}
+input[type=file]{display:none}.hidden{display:none!important}
+#message{margin-top:12px;padding:10px 12px;border-radius:12px;background:#22252d;color:#cbd0da;font-size:12px;display:none}
+footer{text-align:center;color:#717887;font-size:11px;margin-top:20px}
+@media(min-width:420px){main{padding-top:34px}.card{padding:19px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="logo">▣</div><div><h1>PhotoKeychain</h1><p>Your memories, right in your pocket.</p></div></header>
+
+<section class="card">
+ <div class="statusrow"><span class="eyebrow">Device connection</span><span id="connection" class="pill">Not connected</span></div>
+ <h2 style="margin-top:13px">Connect your keychain</h2>
+ <p class="connectcopy">Turn on your keychain, then hold its touch button for 3 seconds to enable Bluetooth pairing.</p>
+ <button id="connectBtn" class="primary">⌁ &nbsp; Connect with Bluetooth</button>
+ <div class="small" style="margin-top:9px">Pairing is intended to stay open for 60 seconds.</div>
+</section>
+
+<section class="card">
+ <div class="statusrow"><h2 style="margin:0">My photos</h2><span id="count" class="pill">0 / 3 saved</span></div>
+ <div class="storage"><div id="bar" class="bar"></div></div>
+ <div class="small" id="storageText">Connect to see photos stored on your keychain.</div>
+ <div class="grid" id="slots" style="margin-top:15px">
+  <div class="slot" data-slot="1"><div class="preview"><span class="plus">＋</span></div><div class="slotname">Photo 1</div><div class="slotstate">Empty slot</div><button class="secondary uploadBtn" data-slot="1" disabled>＋ Add photo</button><button class="secondary setBtn" data-slot="1" disabled>Set wallpaper</button><button class="delete" data-slot="1" disabled>Delete</button></div>
+  <div class="slot" data-slot="2"><div class="preview"><span class="plus">＋</span></div><div class="slotname">Photo 2</div><div class="slotstate">Empty slot</div><button class="secondary uploadBtn" data-slot="2" disabled>＋ Add photo</button><button class="secondary setBtn" data-slot="2" disabled>Set wallpaper</button><button class="delete" data-slot="2" disabled>Delete</button></div>
+  <div class="slot" data-slot="3"><div class="preview"><span class="plus">＋</span></div><div class="slotname">Photo 3</div><div class="slotstate">Empty slot</div><button class="secondary uploadBtn" data-slot="3" disabled>＋ Add photo</button><button class="secondary setBtn" data-slot="3" disabled>Set wallpaper</button><button class="delete" data-slot="3" disabled>Delete</button></div>
+ </div>
+ <input id="photoInput" type="file" accept="image/*">
+ <div id="message" role="status"></div>
+</section>
+
+<section class="card">
+ <h2>How to change your wallpaper</h2>
+ <p class="note">1. Hold the keychain touch button for <strong>3 seconds</strong>.<br>2. Tap Connect with Bluetooth and choose your keychain.<br>3. Add a photo to an empty slot, then tap Set wallpaper.<br>4. Delete a saved photo if all three slots are full.</p>
+</section>
+<p class="note">Privacy tip: only connect when you are next to your keychain. Keep pairing mode off when you are not changing photos.</p>
+<footer>PhotoKeychain · Made for your memories</footer>
+</main>
+<script>
+/*
+ BLE CONTRACT FOR THE ESP32-C3 FIRMWARE (must match these UUIDs):
+ Service:      7b3a0001-6d2a-4f8b-9c1e-5a7d2b4c0001
+ Control write:7b3a0002-6d2a-4f8b-9c1e-5a7d2b4c0001
+ Data write:   7b3a0003-6d2a-4f8b-9c1e-5a7d2b4c0001
+ Status notify:7b3a0004-6d2a-4f8b-9c1e-5a7d2b4c0001
+
+ Control commands (UTF-8): LIST, BEGIN:<slot>:<byteLength>,
+ END:<slot>, SELECT:<slot>, DELETE:<slot>
+ Status notifications (UTF-8 JSON):
+ {"type":"list","photos":[1,3],"selected":1,"used":12345,"capacity":100000}
+ {"type":"ok","command":"..."} or {"type":"error","message":"..."}
+ Upload data is raw JPEG bytes in ordered BLE writes. Firmware should acknowledge
+ BEGIN/END and enforce 3 slots, flash capacity, and pairing timeout.
+*/
+const UUIDS={
+ service:'7b3a0001-6d2a-4f8b-9c1e-5a7d2b4c0001',
+ control:'7b3a0002-6d2a-4f8b-9c1e-5a7d2b4c0001',
+ data:'7b3a0003-6d2a-4f8b-9c1e-5a7d2b4c0001',
+ status:'7b3a0004-6d2a-4f8b-9c1e-5a7d2b4c0001'
+};
+let device=null,server=null,controlChar=null,dataChar=null,statusChar=null;
+let saved=new Set(),selected=0,usedBytes=0,capacity=0,pendingSlot=0;
+const $=id=>document.getElementById(id);
+function say(t){const m=$('message');m.textContent=t;m.style.display='block'}
+function setConnected(on){$('connection').textContent=on?'Connected':'Not connected';$('connection').classList.toggle('on',on);$('connectBtn').textContent=on?'Disconnect':'⌁  Connect with Bluetooth';document.querySelectorAll('.uploadBtn,.setBtn,.delete').forEach(b=>b.disabled=!on || (b.classList.contains('uploadBtn') && saved.has(Number(b.dataset.slot))) || ((b.classList.contains('setBtn')||b.classList.contains('delete')) && !saved.has(Number(b.dataset.slot))))}
+function render(){
+ $('count').textContent=`${saved.size} / 3 saved`;
+ $('bar').style.width=capacity?Math.min(100,usedBytes/capacity*100)+'%':(saved.size/3*100)+'%';
+ $('storageText').textContent=capacity?`${usedBytes.toLocaleString()} / ${capacity.toLocaleString()} bytes used`:'Photo slots stored on the keychain';
+ document.querySelectorAll('.slot').forEach(el=>{
+  const n=Number(el.dataset.slot),has=saved.has(n),preview=el.querySelector('.preview');
+  preview.innerHTML=has?'<span class="small">Saved on keychain</span>':'<span class="plus">＋</span>';
+  el.querySelector('.slotstate').textContent=has?(selected===n?'★ Current wallpaper':'Saved photo'):'Empty slot';
+  el.querySelector('.uploadBtn').disabled=!controlChar||has;
+  el.querySelector('.setBtn').disabled=!controlChar||!has;
+  el.querySelector('.delete').disabled=!controlChar||!has;
+ });
+}
+function decode(v){return new TextDecoder().decode(v)}
+async function command(s){if(!controlChar)throw Error('Connect to your keychain first.');await controlChar.writeValue(new TextEncoder().encode(s))}
+function onStatus(event){
+ const str=decode(event.target.value);let msg;try{msg=JSON.parse(str)}catch{return}
+ if(msg.type==='list'){saved=new Set((msg.photos||[]).map(Number));selected=Number(msg.selected||0);usedBytes=Number(msg.used||0);capacity=Number(msg.capacity||0);render()}
+ if(msg.type==='error')say(msg.message||'The keychain reported an error.');
+ if(msg.type==='ok')say(msg.message||'Keychain updated.');
+}
+async function connect(){
+ if(device?.gatt?.connected){device.gatt.disconnect();return}
+ if(!navigator.bluetooth){say('Bluetooth Web access is not available in this browser. Try Chrome on Android over HTTPS.');return}
+ try{
+  device=await navigator.bluetooth.requestDevice({filters:[{services:[UUIDS.service]}],optionalServices:[UUIDS.service]});
+  device.addEventListener('gattserverdisconnected',()=>{server=null;controlChar=dataChar=statusChar=null;setConnected(false);say('Keychain disconnected.')});
+  server=await device.gatt.connect();
+  const svc=await server.getPrimaryService(UUIDS.service);
+  controlChar=await svc.getCharacteristic(UUIDS.control);
+  dataChar=await svc.getCharacteristic(UUIDS.data);
+  statusChar=await svc.getCharacteristic(UUIDS.status);
+  await statusChar.startNotifications();statusChar.addEventListener('characteristicvaluechanged',onStatus);
+  setConnected(true);say('Connected. Loading your saved photos…');await command('LIST');
+ }catch(e){say(e.message||'Could not connect. Activate pairing mode and try again.')}
+}
+async function makeJpeg(file){
+ const bmp=await createImageBitmap(file);
+ const canvas=document.createElement('canvas');canvas.width=128;canvas.height=160;
+ const ctx=canvas.getContext('2d');
+ const scale=Math.max(128/bmp.width,160/bmp.height),w=bmp.width*scale,h=bmp.height*scale;
+ ctx.drawImage(bmp,(128-w)/2,(160-h)/2,w,h);
+ const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.88));
+ bmp.close?.();if(!blob)throw Error('Could not process this image.');return new Uint8Array(await blob.arrayBuffer());
+}
+async function upload(slot,file){
+ if(saved.has(slot)){say('That slot is already occupied. Delete it first to keep your existing photos safe.');return}
+ try{
+  say('Preparing photo…');const bytes=await makeJpeg(file);
+  if(bytes.length>180000){say('This photo is too large for the current upload limit. Choose another image.');return}
+  await command(`BEGIN:${slot}:${bytes.length}`);
+  const chunk=180;
+  for(let i=0;i<bytes.length;i+=chunk){
+   const part=bytes.slice(i,Math.min(i+chunk,bytes.length));
+   if(dataChar.writeValueWithoutResponse)await dataChar.writeValueWithoutResponse(part);
+   else await dataChar.writeValue(part);
+   if(i%(chunk*20)===0){say(`Uploading photo… ${Math.min(100,Math.round((i+part.length)/bytes.length*100))}%`);await new Promise(r=>setTimeout(r,8))}
+  }
+  await command(`END:${slot}`);say('Photo sent. Waiting for the keychain to confirm…');
+ }catch(e){say('Upload failed: '+e.message)}
+}
+$('connectBtn').addEventListener('click',()=>connect());
+document.querySelectorAll('.uploadBtn').forEach(b=>b.addEventListener('click',()=>{if(!controlChar)return;pendingSlot=Number(b.dataset.slot);$('photoInput').click()}));
+$('photoInput').addEventListener('change',async e=>{const f=e.target.files?.[0];if(f)await upload(pendingSlot,f);e.target.value=''});
+document.querySelectorAll('.setBtn').forEach(b=>b.addEventListener('click',async()=>{const n=Number(b.dataset.slot);try{await command(`SELECT:${n}`);selected=n;say(`Setting Photo ${n} as wallpaper…`)}catch(e){say(e.message)}}));
+document.querySelectorAll('.delete').forEach(b=>b.addEventListener('click',async()=>{const n=Number(b.dataset.slot);if(!confirm(`Delete Photo ${n} from this keychain?`))return;try{await command(`DELETE:${n}`);say(`Deleting Photo ${n}…`)}catch(e){say(e.message)}}));
+if(!window.isSecureContext && location.hostname!=='localhost')say('For Bluetooth access, this page must be opened from a secure HTTPS website.');
+render();
+</script>
+</body>
+</html>
