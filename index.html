@@ -1,161 +1,541 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101114">
-<title>PhotoKeychain — Control</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photo Keychain Uploader</title>
 <style>
-:root{color-scheme:dark;--bg:#101114;--panel:#1a1c22;--panel2:#22252d;--line:#30343e;--muted:#9ba1ae;--text:#f5f6fa;--accent:#b9f36b;--danger:#ff7272}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#2a3039 0,transparent 55%),var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-main{width:min(100%,520px);margin:auto;padding:26px 18px 42px}
-header{display:flex;align-items:center;gap:12px;margin-bottom:24px}.logo{width:44px;height:44px;border-radius:14px;background:var(--accent);color:#14170f;display:grid;place-items:center;font-size:23px;font-weight:800}
-h1{font-size:21px;margin:0;letter-spacing:-.5px}header p{margin:2px 0 0;color:var(--muted);font-size:12px}
-.card{background:linear-gradient(145deg,#1d2027,#17191e);border:1px solid var(--line);border-radius:20px;padding:17px;margin:14px 0;box-shadow:0 12px 35px #0002}
-.statusrow{display:flex;justify-content:space-between;align-items:center;gap:10px}.eyebrow{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:1.2px;font-weight:700}
-.pill{font-size:11px;border-radius:30px;padding:6px 10px;background:#343943;color:#c9ced8}.pill.on{background:#26391b;color:var(--accent)}
-h2{font-size:17px;margin:0 0 12px}.connectcopy{color:var(--muted);font-size:13px;margin:9px 0 14px}
-button,.uploadlabel{border:0;border-radius:13px;padding:13px 15px;font:600 14px system-ui;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.15s}
-button:disabled{opacity:.4;cursor:not-allowed}.primary{background:var(--accent);color:#15190f;width:100%}.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.danger{color:var(--danger);background:#3b2226;border:1px solid #63343a;padding:9px 11px;font-size:12px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.slot{min-width:0;background:#13151a;border:1px solid var(--line);border-radius:15px;padding:8px}
-.preview{aspect-ratio:4/5;border-radius:10px;background:linear-gradient(145deg,#292e37,#1c2027);display:grid;place-items:center;overflow:hidden;color:#707887}
-.preview img{width:100%;height:100%;object-fit:cover}.plus{font-size:25px}.slotname{font-size:12px;font-weight:700;margin:8px 2px 2px}.slotstate{font-size:10px;color:var(--muted);margin:0 2px 8px;min-height:14px}.slot button{width:100%;padding:8px 3px;font-size:11px;border-radius:9px;margin-top:5px}
-.slot .delete{background:transparent;border:1px solid #4a3035;color:var(--danger)}
-.storage{height:7px;background:#30343e;border-radius:10px;overflow:hidden;margin:10px 0 6px}.bar{height:100%;width:0;background:var(--accent);transition:width .2s}
-.small{font-size:11px;color:var(--muted)}.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
-.note{font-size:12px;color:var(--muted);line-height:1.55}.note strong{color:#e7e9ef}
-input[type=file]{display:none}.hidden{display:none!important}
-#message{margin-top:12px;padding:10px 12px;border-radius:12px;background:#22252d;color:#cbd0da;font-size:12px;display:none}
-footer{text-align:center;color:#717887;font-size:11px;margin-top:20px}
-@media(min-width:420px){main{padding-top:34px}.card{padding:19px}}
+  :root {
+    --bg: #080a16; --panel: #181c34; --line: #2a3050;
+    --cyan: #00c8ff; --green: #3cdc82; --red: #ff5a5a;
+    --text: #f0f0fa; --muted: #7a7f96;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 16px; background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    max-width: 520px; margin-inline: auto;
+  }
+  h1 { font-size: 20px; margin: 4px 0 2px; }
+  h1 span { color: var(--cyan); }
+  .sub { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 14px; padding: 14px; margin-bottom: 12px;
+  }
+  button {
+    background: var(--cyan); color: #00131a; border: 0; border-radius: 10px;
+    padding: 10px 14px; font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  button.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+  button.danger { background: transparent; color: var(--red); border: 1px solid var(--red); }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .grow { flex: 1; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--red); display: inline-block; }
+  .dot.on { background: var(--green); }
+  .bar { height: 8px; background: var(--bg); border-radius: 6px; overflow: hidden; margin-top: 8px; }
+  .bar > div { height: 100%; width: 0; background: var(--cyan); transition: width .2s; }
+  .slot { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+  .slot:first-of-type { border-top: 0; }
+  .slot .name { font-weight: 600; }
+  .slot .state { font-size: 12px; color: var(--muted); }
+  .slot .state.has { color: var(--green); }
+  .slot .btns { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .slot button { padding: 7px 10px; font-size: 12px; }
+  label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; }
+  select {
+    background: var(--bg); color: var(--text); border: 1px solid var(--line);
+    border-radius: 8px; padding: 8px; font-size: 14px; width: 100%;
+  }
+  canvas#preview { width: 96px; height: 120px; background: #000; border-radius: 8px; border: 1px solid var(--line); }
+  #msg { font-size: 13px; color: var(--muted); min-height: 18px; margin-top: 8px; word-break: break-word; }
+  #msg.err { color: var(--red); }
+  #msg.ok { color: var(--green); }
+  .note { font-size: 12px; color: var(--muted); line-height: 1.5; }
 </style>
 </head>
 <body>
-<main>
-<header><div class="logo">▣</div><div><h1>PhotoKeychain</h1><p>Your memories, right in your pocket.</p></div></header>
 
-<section class="card">
- <div class="statusrow"><span class="eyebrow">Device connection</span><span id="connection" class="pill">Not connected</span></div>
- <h2 style="margin-top:13px">Connect your keychain</h2>
- <p class="connectcopy">Turn on your keychain, then hold its touch button for 3 seconds to enable Bluetooth pairing.</p>
- <button id="connectBtn" class="primary">⌁ &nbsp; Connect with Bluetooth</button>
- <div class="small" style="margin-top:9px">Pairing is intended to stay open for 60 seconds.</div>
-</section>
+<h1>Photo <span>Keychain</span></h1>
+<div class="sub">Upload photos, GIFs and short videos over Bluetooth</div>
 
-<section class="card">
- <div class="statusrow"><h2 style="margin:0">My photos</h2><span id="count" class="pill">0 / 3 saved</span></div>
- <div class="storage"><div id="bar" class="bar"></div></div>
- <div class="small" id="storageText">Connect to see photos stored on your keychain.</div>
- <div class="grid" id="slots" style="margin-top:15px">
-  <div class="slot" data-slot="1"><div class="preview"><span class="plus">＋</span></div><div class="slotname">Photo 1</div><div class="slotstate">Empty slot</div><button class="secondary uploadBtn" data-slot="1" disabled>＋ Add photo</button><button class="secondary setBtn" data-slot="1" disabled>Set wallpaper</button><button class="delete" data-slot="1" disabled>Delete</button></div>
-  <div class="slot" data-slot="2"><div class="preview"><span class="plus">＋</span></div><div class="slotname">Photo 2</div><div class="slotstate">Empty slot</div><button class="secondary uploadBtn" data-slot="2" disabled>＋ Add photo</button><button class="secondary setBtn" data-slot="2" disabled>Set wallpaper</button><button class="delete" data-slot="2" disabled>Delete</button></div>
-  <div class="slot" data-slot="3"><div class="preview"><span class="plus">＋</span></div><div class="slotname">Photo 3</div><div class="slotstate">Empty slot</div><button class="secondary uploadBtn" data-slot="3" disabled>＋ Add photo</button><button class="secondary setBtn" data-slot="3" disabled>Set wallpaper</button><button class="delete" data-slot="3" disabled>Delete</button></div>
- </div>
- <input id="photoInput" type="file" accept="image/*">
- <div id="message" role="status"></div>
-</section>
+<div class="card">
+  <div class="row">
+    <span class="dot" id="dot"></span>
+    <div class="grow"><b id="connText">Not connected</b></div>
+    <button id="connBtn">Connect</button>
+  </div>
+  <div class="note" style="margin-top:8px">
+    On the keychain, hold the touch pad for 3 seconds to start pairing, then press Connect.
+  </div>
+  <div id="storageWrap" style="display:none">
+    <div class="bar"><div id="storageBar"></div></div>
+    <div class="note" id="storageText" style="margin-top:4px"></div>
+  </div>
+</div>
 
-<section class="card">
- <h2>How to change your wallpaper</h2>
- <p class="note">1. Hold the keychain touch button for <strong>3 seconds</strong>.<br>2. Tap Connect with Bluetooth and choose your keychain.<br>3. Add a photo to an empty slot, then tap Set wallpaper.<br>4. Delete a saved photo if all three slots are full.</p>
-</section>
-<p class="note">Privacy tip: only connect when you are next to your keychain. Keep pairing mode off when you are not changing photos.</p>
-<footer>PhotoKeychain · Made for your memories</footer>
-</main>
+<div class="card">
+  <div class="row">
+    <div class="grow">
+      <label for="fps">Clip speed</label>
+      <select id="fps">
+        <option value="4">4 frames/sec (smallest)</option>
+        <option value="6">6 frames/sec</option>
+        <option value="8" selected>8 frames/sec</option>
+        <option value="10">10 frames/sec</option>
+        <option value="12">12 frames/sec (smoothest)</option>
+      </select>
+    </div>
+    <div class="grow">
+      <label for="secs">Max clip length</label>
+      <select id="secs">
+        <option value="3">3 seconds</option>
+        <option value="5" selected>5 seconds</option>
+        <option value="8">8 seconds</option>
+        <option value="10">10 seconds</option>
+      </select>
+    </div>
+  </div>
+  <div class="note" style="margin-top:8px">
+    Clips are shrunk to 128x160 and stored as small JPEG frames (max 400 KB each).
+    Longer or faster clips are compressed harder to fit.
+  </div>
+</div>
+
+<div class="card" id="slots"></div>
+
+<div class="card" id="progressCard" style="display:none">
+  <div class="row">
+    <canvas id="preview" width="128" height="160"></canvas>
+    <div class="grow">
+      <b id="stage">Working...</b>
+      <div class="bar"><div id="progBar"></div></div>
+      <div class="note" id="detail" style="margin-top:6px"></div>
+    </div>
+  </div>
+</div>
+
+<div id="msg"></div>
+
+<input type="file" id="picker" hidden>
+
 <script>
-/*
- BLE CONTRACT FOR THE ESP32-C3 FIRMWARE (must match these UUIDs):
- Service:      7b3a0001-6d2a-4f8b-9c1e-5a7d2b4c0001
- Control write:7b3a0002-6d2a-4f8b-9c1e-5a7d2b4c0001
- Data write:   7b3a0003-6d2a-4f8b-9c1e-5a7d2b4c0001
- Status notify:7b3a0004-6d2a-4f8b-9c1e-5a7d2b4c0001
+"use strict";
 
- Control commands (UTF-8): LIST, BEGIN:<slot>:<byteLength>,
- END:<slot>, SELECT:<slot>, DELETE:<slot>
- Status notifications (UTF-8 JSON):
- {"type":"list","photos":[1,3],"selected":1,"used":12345,"capacity":100000}
- {"type":"ok","command":"..."} or {"type":"error","message":"..."}
- Upload data is raw JPEG bytes in ordered BLE writes. Firmware should acknowledge
- BEGIN/END and enforce 3 slots, flash capacity, and pairing timeout.
-*/
-const UUIDS={
- service:'7b3a0001-6d2a-4f8b-9c1e-5a7d2b4c0001',
- control:'7b3a0002-6d2a-4f8b-9c1e-5a7d2b4c0001',
- data:'7b3a0003-6d2a-4f8b-9c1e-5a7d2b4c0001',
- status:'7b3a0004-6d2a-4f8b-9c1e-5a7d2b4c0001'
-};
-let device=null,server=null,controlChar=null,dataChar=null,statusChar=null;
-let saved=new Set(),selected=0,usedBytes=0,capacity=0,pendingSlot=0;
-const $=id=>document.getElementById(id);
-function say(t){const m=$('message');m.textContent=t;m.style.display='block'}
-function setConnected(on){$('connection').textContent=on?'Connected':'Not connected';$('connection').classList.toggle('on',on);$('connectBtn').textContent=on?'Disconnect':'⌁  Connect with Bluetooth';document.querySelectorAll('.uploadBtn,.setBtn,.delete').forEach(b=>b.disabled=!on || (b.classList.contains('uploadBtn') && saved.has(Number(b.dataset.slot))) || ((b.classList.contains('setBtn')||b.classList.contains('delete')) && !saved.has(Number(b.dataset.slot))))}
-function render(){
- $('count').textContent=`${saved.size} / 3 saved`;
- $('bar').style.width=capacity?Math.min(100,usedBytes/capacity*100)+'%':(saved.size/3*100)+'%';
- $('storageText').textContent=capacity?`${usedBytes.toLocaleString()} / ${capacity.toLocaleString()} bytes used`:'Photo slots stored on the keychain';
- document.querySelectorAll('.slot').forEach(el=>{
-  const n=Number(el.dataset.slot),has=saved.has(n),preview=el.querySelector('.preview');
-  preview.innerHTML=has?'<span class="small">Saved on keychain</span>':'<span class="plus">＋</span>';
-  el.querySelector('.slotstate').textContent=has?(selected===n?'★ Current wallpaper':'Saved photo'):'Empty slot';
-  el.querySelector('.uploadBtn').disabled=!controlChar||has;
-  el.querySelector('.setBtn').disabled=!controlChar||!has;
-  el.querySelector('.delete').disabled=!controlChar||!has;
- });
+const SERVICE = "7b3a0001-6d2a-4f8b-9c1e-5a7d2b4c0001";
+const CONTROL = "7b3a0002-6d2a-4f8b-9c1e-5a7d2b4c0001";
+const DATA    = "7b3a0003-6d2a-4f8b-9c1e-5a7d2b4c0001";
+const STATUS  = "7b3a0004-6d2a-4f8b-9c1e-5a7d2b4c0001";
+
+const W = 128, H = 160;
+const MAX_PHOTO = 180000, MAX_CLIP = 400000, MAX_FRAME = 23000;
+const CHUNK = 180;
+const SLOTS = [
+  { id: 1, label: "Photo 1", clip: false },
+  { id: 2, label: "Photo 2", clip: false },
+  { id: 3, label: "Photo 3", clip: false },
+  { id: 4, label: "Clip 1",  clip: true  },
+  { id: 5, label: "Clip 2",  clip: true  }
+];
+
+let device = null, ctrl = null, dataChar = null, statChar = null;
+let state = { photos: [], selected: 0, used: 0, capacity: 0 };
+let waiters = [];
+let busy = false;
+let pickSlot = null;
+
+const $ = (id) => document.getElementById(id);
+const enc = new TextEncoder();
+const dec = new TextDecoder();
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// ---------- UI helpers ----------
+
+function msg(text, kind) {
+  const m = $("msg");
+  m.textContent = text || "";
+  m.className = kind || "";
 }
-function decode(v){return new TextDecoder().decode(v)}
-async function command(s){if(!controlChar)throw Error('Connect to your keychain first.');await controlChar.writeValue(new TextEncoder().encode(s))}
-function onStatus(event){
- const str=decode(event.target.value);let msg;try{msg=JSON.parse(str)}catch{return}
- if(msg.type==='list'){saved=new Set((msg.photos||[]).map(Number));selected=Number(msg.selected||0);usedBytes=Number(msg.used||0);capacity=Number(msg.capacity||0);render()}
- if(msg.type==='error')say(msg.message||'The keychain reported an error.');
- if(msg.type==='ok')say(msg.message||'Keychain updated.');
+
+function setProgress(p, stage, detail) {
+  $("progressCard").style.display = "block";
+  $("progBar").style.width = Math.round(p * 100) + "%";
+  if (stage) $("stage").textContent = stage;
+  if (detail !== undefined) $("detail").textContent = detail;
 }
-async function connect(){
- if(device?.gatt?.connected){device.gatt.disconnect();return}
- if(!navigator.bluetooth){say('Bluetooth Web access is not available in this browser. Try Chrome on Android over HTTPS.');return}
- try{
-  device=await navigator.bluetooth.requestDevice({filters:[{services:[UUIDS.service]}],optionalServices:[UUIDS.service]});
-  device.addEventListener('gattserverdisconnected',()=>{server=null;controlChar=dataChar=statusChar=null;setConnected(false);say('Keychain disconnected.')});
-  server=await device.gatt.connect();
-  const svc=await server.getPrimaryService(UUIDS.service);
-  controlChar=await svc.getCharacteristic(UUIDS.control);
-  dataChar=await svc.getCharacteristic(UUIDS.data);
-  statusChar=await svc.getCharacteristic(UUIDS.status);
-  await statusChar.startNotifications();statusChar.addEventListener('characteristicvaluechanged',onStatus);
-  setConnected(true);say('Connected. Loading your saved photos…');await command('LIST');
- }catch(e){say(e.message||'Could not connect. Activate pairing mode and try again.')}
+
+function hideProgress() {
+  $("progressCard").style.display = "none";
 }
-async function makeJpeg(file){
- const bmp=await createImageBitmap(file);
- const canvas=document.createElement('canvas');canvas.width=128;canvas.height=160;
- const ctx=canvas.getContext('2d');
- const scale=Math.max(128/bmp.width,160/bmp.height),w=bmp.width*scale,h=bmp.height*scale;
- ctx.drawImage(bmp,(128-w)/2,(160-h)/2,w,h);
- const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.88));
- bmp.close?.();if(!blob)throw Error('Could not process this image.');return new Uint8Array(await blob.arrayBuffer());
+
+function kb(n) {
+  return (n / 1024).toFixed(0) + " KB";
 }
-async function upload(slot,file){
- if(saved.has(slot)){say('That slot is already occupied. Delete it first to keep your existing photos safe.');return}
- try{
-  say('Preparing photo…');const bytes=await makeJpeg(file);
-  if(bytes.length>180000){say('This photo is too large for the current upload limit. Choose another image.');return}
-  await command(`BEGIN:${slot}:${bytes.length}`);
-  const chunk=180;
-  for(let i=0;i<bytes.length;i+=chunk){
-   const part=bytes.slice(i,Math.min(i+chunk,bytes.length));
-   if(dataChar.writeValueWithoutResponse)await dataChar.writeValueWithoutResponse(part);
-   else await dataChar.writeValue(part);
-   if(i%(chunk*20)===0){say(`Uploading photo… ${Math.min(100,Math.round((i+part.length)/bytes.length*100))}%`);await new Promise(r=>setTimeout(r,8))}
+
+function render() {
+  const connected = !!(device && device.gatt.connected);
+  $("dot").className = "dot" + (connected ? " on" : "");
+  $("connText").textContent = connected ? "Connected: " + device.name : "Not connected";
+  $("connBtn").textContent = connected ? "Disconnect" : "Connect";
+
+  const sw = $("storageWrap");
+  if (connected && state.capacity) {
+    sw.style.display = "block";
+    $("storageBar").style.width = Math.min(100, (state.used / state.capacity) * 100) + "%";
+    $("storageText").textContent = "Storage used: " + kb(state.used) + " of " + kb(state.capacity);
+  } else {
+    sw.style.display = "none";
   }
-  await command(`END:${slot}`);say('Photo sent. Waiting for the keychain to confirm…');
- }catch(e){say('Upload failed: '+e.message)}
+
+  const box = $("slots");
+  box.innerHTML = "";
+  SLOTS.forEach((s) => {
+    const has = state.photos.includes(s.id);
+    const row = document.createElement("div");
+    row.className = "slot";
+    row.innerHTML =
+      '<div><div class="name">' + s.label +
+      (state.selected === s.id ? " (showing)" : "") + "</div>" +
+      '<div class="state' + (has ? " has" : "") + '">' +
+      (has ? "Stored" : "Empty") + "</div></div>" +
+      '<div class="btns"></div>';
+    const btns = row.querySelector(".btns");
+
+    const up = document.createElement("button");
+    up.textContent = has ? "Replace" : (s.clip ? "Add GIF / video" : "Add photo");
+    up.disabled = !connected || busy;
+    up.onclick = () => choose(s);
+    btns.appendChild(up);
+
+    if (has) {
+      const show = document.createElement("button");
+      show.className = "ghost";
+      show.textContent = "Show";
+      show.disabled = !connected || busy;
+      show.onclick = () => command("SELECT:" + s.id);
+      btns.appendChild(show);
+
+      const del = document.createElement("button");
+      del.className = "danger";
+      del.textContent = "Delete";
+      del.disabled = !connected || busy;
+      del.onclick = () => command("DELETE:" + s.id);
+      btns.appendChild(del);
+    }
+    box.appendChild(row);
+  });
 }
-$('connectBtn').addEventListener('click',()=>connect());
-document.querySelectorAll('.uploadBtn').forEach(b=>b.addEventListener('click',()=>{if(!controlChar)return;pendingSlot=Number(b.dataset.slot);$('photoInput').click()}));
-$('photoInput').addEventListener('change',async e=>{const f=e.target.files?.[0];if(f)await upload(pendingSlot,f);e.target.value=''});
-document.querySelectorAll('.setBtn').forEach(b=>b.addEventListener('click',async()=>{const n=Number(b.dataset.slot);try{await command(`SELECT:${n}`);selected=n;say(`Setting Photo ${n} as wallpaper…`)}catch(e){say(e.message)}}));
-document.querySelectorAll('.delete').forEach(b=>b.addEventListener('click',async()=>{const n=Number(b.dataset.slot);if(!confirm(`Delete Photo ${n} from this keychain?`))return;try{await command(`DELETE:${n}`);say(`Deleting Photo ${n}…`)}catch(e){say(e.message)}}));
-if(!window.isSecureContext && location.hostname!=='localhost')say('For Bluetooth access, this page must be opened from a secure HTTPS website.');
+
+// ---------- Bluetooth ----------
+
+function onStatus(ev) {
+  let m;
+  try { m = JSON.parse(dec.decode(ev.target.value)); } catch (e) { return; }
+  if (m.type === "list") {
+    state = { photos: m.photos || [], selected: m.selected || 0, used: m.used || 0, capacity: m.capacity || 0 };
+    render();
+  }
+  waiters = waiters.filter((w) => {
+    if (w.match(m)) { clearTimeout(w.timer); w.resolve(m); return false; }
+    return true;
+  });
+}
+
+function waitFor(match, ms) {
+  return new Promise((resolve, reject) => {
+    const w = { match, resolve };
+    w.timer = setTimeout(() => {
+      waiters = waiters.filter((x) => x !== w);
+      reject(new Error("The keychain did not answer in time"));
+    }, ms || 15000);
+    waiters.push(w);
+  });
+}
+
+const writeResp = (c, v) => (c.writeValueWithResponse ? c.writeValueWithResponse(v) : c.writeValue(v));
+const writeNoResp = (c, v) => (c.writeValueWithoutResponse ? c.writeValueWithoutResponse(v) : c.writeValue(v));
+
+async function send(text) {
+  await writeResp(ctrl, enc.encode(text));
+}
+
+async function command(text) {
+  try {
+    await send(text);
+  } catch (e) {
+    msg(e.message, "err");
+  }
+}
+
+async function connect() {
+  if (!navigator.bluetooth) {
+    msg("This browser has no Web Bluetooth. Use Chrome on Android.", "err");
+    return;
+  }
+  try {
+    device = await navigator.bluetooth.requestDevice({ filters: [{ services: [SERVICE] }] });
+    device.addEventListener("gattserverdisconnected", () => {
+      state = { photos: [], selected: 0, used: 0, capacity: 0 };
+      busy = false;
+      render();
+      msg("Disconnected", "");
+    });
+    msg("Connecting...");
+    const server = await device.gatt.connect();
+    const svc = await server.getPrimaryService(SERVICE);
+    ctrl = await svc.getCharacteristic(CONTROL);
+    dataChar = await svc.getCharacteristic(DATA);
+    statChar = await svc.getCharacteristic(STATUS);
+    await statChar.startNotifications();
+    statChar.addEventListener("characteristicvaluechanged", onStatus);
+    render();
+    await send("LIST");
+    msg("Connected", "ok");
+  } catch (e) {
+    msg(e.message, "err");
+  }
+}
+
+function disconnect() {
+  if (device && device.gatt.connected) device.gatt.disconnect();
+}
+
+// ---------- Upload ----------
+
+async function uploadBytes(slot, bytes, safe) {
+  const begin = waitFor((m) => m.type === "error" || (m.type === "ok" && m.command === "BEGIN"));
+  await send("BEGIN:" + slot + ":" + bytes.length);
+  const r = await begin;
+  if (r.type === "error") throw new Error(r.message);
+
+  let n = 0;
+  for (let i = 0; i < bytes.length; i += CHUNK) {
+    const part = bytes.subarray(i, i + CHUNK);
+    if (safe) {
+      await writeResp(dataChar, part);
+    } else {
+      await writeNoResp(dataChar, part);
+      n++;
+      if (n % 6 === 0) await sleep(8);
+    }
+    if (n % 4 === 0 || safe) setProgress(i / bytes.length, "Sending to keychain", kb(i) + " of " + kb(bytes.length));
+  }
+
+  const end = waitFor((m) => m.type === "error" || (m.type === "ok" && m.command === "END"), 30000);
+  await send("END:" + slot);
+  const e = await end;
+  if (e.type === "error") throw new Error(e.message);
+}
+
+async function uploadWithRetry(slot, bytes) {
+  try {
+    await uploadBytes(slot, bytes, false);
+  } catch (e) {
+    if (/incomplete|exceeded|No active/i.test(e.message)) {
+      setProgress(0, "Retrying in safe mode", "Slower but more reliable");
+      await sleep(600);
+      await uploadBytes(slot, bytes, true);
+    } else {
+      throw e;
+    }
+  }
+}
+
+// ---------- Image conversion ----------
+
+const cv = document.createElement("canvas");
+cv.width = W; cv.height = H;
+const cx = cv.getContext("2d", { willReadFrequently: true });
+const pv = $("preview").getContext("2d");
+
+function drawCover(src, sw, sh) {
+  cx.fillStyle = "#000";
+  cx.fillRect(0, 0, W, H);
+  const s = Math.max(W / sw, H / sh);
+  const dw = sw * s, dh = sh * s;
+  cx.drawImage(src, (W - dw) / 2, (H - dh) / 2, dw, dh);
+}
+
+function showPreview() {
+  pv.drawImage(cv, 0, 0);
+}
+
+function canvasJpeg(q) {
+  return new Promise((resolve) => {
+    cv.toBlob(async (b) => resolve(new Uint8Array(await b.arrayBuffer())), "image/jpeg", q);
+  });
+}
+
+async function photoToJpeg(file) {
+  const bmp = await createImageBitmap(file);
+  drawCover(bmp, bmp.width, bmp.height);
+  showPreview();
+  let q = 0.9, out;
+  do {
+    out = await canvasJpeg(q);
+    q -= 0.1;
+  } while (out.length > MAX_PHOTO - 1000 && q > 0.2);
+  return out;
+}
+
+async function framesFromGif(file, fps, maxSec) {
+  if (!("ImageDecoder" in window)) {
+    throw new Error("GIF conversion needs a recent Chrome. Try a video instead.");
+  }
+  const d = new ImageDecoder({ data: await file.arrayBuffer(), type: file.type || "image/gif" });
+  await d.tracks.ready;
+  const count = d.tracks.selectedTrack.frameCount;
+  const maxFrames = Math.floor(fps * maxSec);
+  const step = 1e6 / fps;
+  const frames = [];
+  let t = 0, nextT = 0;
+
+  for (let i = 0; i < count && frames.length < maxFrames; i++) {
+    const { image } = await d.decode({ frameIndex: i });
+    const dur = image.duration || 100000;
+    while (nextT < t + dur && frames.length < maxFrames) {
+      drawCover(image, image.displayWidth, image.displayHeight);
+      frames.push(cx.getImageData(0, 0, W, H));
+      nextT += step;
+    }
+    showPreview();
+    t += dur;
+    image.close();
+    setProgress(i / count, "Reading GIF", frames.length + " frames");
+    if (i % 5 === 0) await sleep(0);
+  }
+  return frames;
+}
+
+async function framesFromVideo(file, fps, maxSec) {
+  const v = document.createElement("video");
+  v.muted = true;
+  v.playsInline = true;
+  v.preload = "auto";
+  v.src = URL.createObjectURL(file);
+  await new Promise((res, rej) => {
+    v.onloadeddata = res;
+    v.onerror = () => rej(new Error("This video cannot be read by the browser"));
+  });
+  const dur = Math.min(v.duration || maxSec, maxSec);
+  const total = Math.max(1, Math.floor(dur * fps));
+  const frames = [];
+  for (let k = 0; k < total; k++) {
+    await new Promise((res) => {
+      v.onseeked = res;
+      v.currentTime = Math.max(0.001, k / fps);
+    });
+    drawCover(v, v.videoWidth, v.videoHeight);
+    frames.push(cx.getImageData(0, 0, W, H));
+    showPreview();
+    setProgress(k / total, "Reading video", (k + 1) + " of " + total + " frames");
+  }
+  URL.revokeObjectURL(v.src);
+  return frames;
+}
+
+function packClip(jpegs, fps) {
+  let total = 8;
+  jpegs.forEach((b) => (total += 2 + b.length));
+  const out = new Uint8Array(total);
+  out.set([75, 67, 65, 49]);            // "KCA1"
+  out[4] = jpegs.length & 255;
+  out[5] = jpegs.length >> 8;
+  out[6] = fps;
+  out[7] = 0;
+  let o = 8;
+  for (const b of jpegs) {
+    out[o++] = b.length & 255;
+    out[o++] = b.length >> 8;
+    out.set(b, o);
+    o += b.length;
+  }
+  return out;
+}
+
+async function encodeClip(frames, fps) {
+  let q = 0.6, fr = frames, f = fps;
+  for (let attempt = 0; attempt < 12; attempt++) {
+    const jp = [];
+    let total = 8, ok = true;
+    for (let i = 0; i < fr.length; i++) {
+      cx.putImageData(fr[i], 0, 0);
+      const b = await canvasJpeg(q);
+      if (b.length > MAX_FRAME) { ok = false; break; }
+      jp.push(b);
+      total += 2 + b.length;
+      if (i % 4 === 0) setProgress(i / fr.length, "Compressing frames", "Quality " + Math.round(q * 100) + "%");
+    }
+    if (ok && total <= MAX_CLIP - 2000) {
+      return { bytes: packClip(jp, f), frames: jp.length, fps: f };
+    }
+    if (q > 0.35) {
+      q -= 0.1;
+    } else {
+      fr = fr.filter((_, i) => i % 2 === 0);
+      f = Math.max(1, Math.round(f / 2));
+      q = 0.5;
+    }
+    if (fr.length < 2) break;
+  }
+  throw new Error("The clip is too large. Try a shorter one.");
+}
+
+// ---------- Flow ----------
+
+function choose(slot) {
+  pickSlot = slot;
+  const p = $("picker");
+  p.value = "";
+  p.accept = slot.clip ? "image/gif,video/*" : "image/*";
+  p.click();
+}
+
+$("picker").addEventListener("change", async (ev) => {
+  const file = ev.target.files[0];
+  if (!file || !pickSlot) return;
+  const slot = pickSlot;
+  busy = true;
+  render();
+  msg("");
+
+  try {
+    let bytes, info;
+    if (!slot.clip) {
+      setProgress(0.1, "Preparing photo", "");
+      bytes = await photoToJpeg(file);
+      info = "Photo " + kb(bytes.length);
+    } else {
+      const fps = parseInt($("fps").value, 10);
+      const secs = parseInt($("secs").value, 10);
+      const isGif = file.type === "image/gif" || /\.gif$/i.test(file.name);
+      setProgress(0, "Reading file", "");
+      const frames = isGif ? await framesFromGif(file, fps, secs) : await framesFromVideo(file, fps, secs);
+      if (!frames.length) throw new Error("No frames found in this file");
+      const res = await encodeClip(frames, fps);
+      bytes = res.bytes;
+      info = res.frames + " frames at " + res.fps + " fps, " + kb(bytes.length);
+    }
+
+    setProgress(0, "Sending to keychain", info);
+    await uploadWithRetry(slot.id, bytes);
+    setProgress(1, "Done", info);
+    msg(slot.label + " saved on the keychain", "ok");
+  } catch (e) {
+    msg(e.message, "err");
+  } finally {
+    busy = false;
+    render();
+    setTimeout(hideProgress, 2500);
+  }
+});
+
+$("connBtn").addEventListener("click", () => {
+  if (device && device.gatt.connected) disconnect();
+  else connect();
+});
+
 render();
 </script>
 </body>
